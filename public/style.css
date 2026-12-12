@@ -104,7 +104,6 @@ small { font-size: var(--caption); color: var(--muted); display: block; margin-t
 h2 { font-size: 1.65rem; letter-spacing: -.035em }
 #accessHint, dialog p { font-size: var(--label); margin-top: var(--unit) }
 #access label { display: block; margin: var(--inset) 0 var(--radius-sm); font-size: var(--label); font-weight: 600 }
-#access small { margin-top: var(--radius-sm) }
 #authError { color: var(--danger); font-size: var(--small); margin-top: var(--space) }
 #authError:empty { display: none }
 #access .primary { margin-top: var(--inset); width: 100%; min-height: 3rem }

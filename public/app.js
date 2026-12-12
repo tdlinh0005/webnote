@@ -77,9 +77,7 @@ function showGate(setup, message = '') {
   $('#accessTitle').textContent = setup ? 'Tạo tài khoản' : 'Đăng nhập'
   $('#accessHint').textContent = setup ? 'Thiết lập kho cá nhân để dùng trên mọi thiết bị.' : 'Mở kho ghi chú và file của bạn.'
   $('#accessAction').textContent = setup ? 'Tạo tài khoản' : 'Đăng nhập'
-  $('#setup').hidden = !setup
-  $('#code').disabled = !setup
-  $('#code').required = setup
+  $('#access').action = setup ? '/api/setup' : '/api/login'
   $('#password').autocomplete = setup ? 'new-password' : 'current-password'
 }
 
@@ -110,7 +108,7 @@ $('#access').onsubmit = async event => {
   button.disabled = true
   $('#authError').textContent = ''
   const payload = Object.fromEntries(new FormData(event.target))
-  const result = await api($('#setup').hidden ? '/api/login' : '/api/setup', 'POST', JSON.stringify(payload))
+  const result = await api(event.target.action, 'POST', JSON.stringify(payload))
   button.disabled = false
   if (!result.ok) {
     if (result.status === 409) return start()

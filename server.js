@@ -11,10 +11,10 @@ const assets = new Map([
   ['/mark.svg', 'image/svg+xml']
 ].map(([path, mime]) => [path, { mime, body: readFileSync(new URL('public' + (path === '/' ? '/index.html' : path), import.meta.url)) }]))
 
-export function createApp({ directory, setupCode, secure = false, maxMiB = 100 }) {
+export function createApp({ directory, secure = false, maxMiB = 100 }) {
   if (!Number.isSafeInteger(maxMiB) || maxMiB < 2) throw Error('MAX_FILE_MB must be an integer >= 2.')
   mkdirSync(directory, { recursive: true, mode: 0o700 })
-  const auth = authentication(directory, setupCode, secure)
+  const auth = authentication(directory, secure)
   const files = storage(directory, maxMiB)
 
   async function route(req, res) {
@@ -88,7 +88,6 @@ if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const host = process.env.HOST || '127.0.0.1'
   const app = createApp({
     directory: resolve(process.env.DATA_DIR || 'data'),
-    setupCode: process.env.SETUP_CODE,
     secure: process.env.NODE_ENV === 'production',
     maxMiB: Number(process.env.MAX_FILE_MB || 100)
   })

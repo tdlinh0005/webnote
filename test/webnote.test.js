@@ -11,9 +11,9 @@ for (const key of ['HOME', 'USERPROFILE', 'TEMP', 'TMP', 'TMPDIR', 'XDG_CONFIG_H
 after(() => rmSync(home, { force: true, recursive: true }))
 
 const user = { username: 'Hà', password: 'fixture-pass' }
-const setupCode = 'test-once'
+
 async function start(t, directory = mkdtempSync(join(home, 'data-'))) {
-  const app = createApp({ directory, setupCode, maxMiB: 3 })
+  const app = createApp({ directory, maxMiB: 3 })
   app.listen(0, '127.0.0.1')
   await once(app, 'listening')
   const stop = () => new Promise(resolve => app.close(resolve))
@@ -22,27 +22,28 @@ async function start(t, directory = mkdtempSync(join(home, 'data-'))) {
   const send = (route, method = 'GET', body, cookie = '', version = '') =>
     fetch(base + route, { method, body, headers: { 'X-WebNote': '1', cookie, 'If-Match': version } })
   async function login(create = false) {
-    const response = await send(create ? 'setup' : 'login', 'POST', JSON.stringify(create ? { ...user, code: setupCode } : user))
+    const response = await send(create ? 'setup' : 'login', 'POST', JSON.stringify(user))
     assert.equal(response.status, 200)
     return response.headers.get('set-cookie').split(';')[0]
   }
   return { send, login, stop, directory }
 }
 
-test('rejects an invalid setup code without creating a user', async t => {
+test('creates the first account with only a username and password and rejects a second owner', async t => {
   const { send } = await start(t)
-  const result = await send('setup', 'POST', JSON.stringify({ ...user, code: 'wrong' }))
-  assert.equal(result.status, 403)
   assert.equal((await (await send('session')).json()).setup, true)
+  const result = await send('setup', 'POST', JSON.stringify(user))
+  assert.equal(result.status, 200)
+  assert.equal((await (await send('session')).json()).setup, false)
+  assert.equal((await send('setup', 'POST', JSON.stringify({ ...user, username: 'Other' }))).status, 409)
 })
 
-test('requires authentication for list, contents and download and closes setup permanently', async t => {
+test('requires authentication for list, contents and download', async t => {
   const { send, login } = await start(t)
   const token = await login(true)
   const saved = await send('files?note&name=test.txt', 'POST', 'private note', token)
   const { id } = await saved.json()
   assert.equal(saved.status, 201)
-  assert.equal((await send('setup', 'POST', JSON.stringify({ ...user, code: setupCode }))).status, 409)
   assert.equal((await send('logout', 'POST', null, token)).status, 200)
   for (const route of ['files', 'files/' + id, 'files/' + id + '/download']) {
     assert.equal((await send(route, 'GET', undefined, token)).status, 401)

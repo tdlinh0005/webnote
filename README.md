@@ -8,17 +8,17 @@ Kho ghi chú và file riêng cho một tài khoản. Dùng trình duyệt trên 
 2. Trỏ tên miền về máy chủ Coolify. Trong dự án và môi trường đích, chọn **+ New**, kết nối kho Git, chọn nhánh và chọn **Dockerfile** trong **Build Pack**. Nếu mã nguồn ở gốc kho, đặt **Base Directory** là `/` và **Dockerfile Location** là `/Dockerfile`. Cần dùng nguồn Git vì bản dựng sao chép các file ứng dụng.
 3. Trong **General**, đặt **Ports Exposes** là `3000`, nhập tên miền HTTPS, ví dụ `https://note.example.com`. Để trống **Port Mappings**. Cookie đăng nhập trong container yêu cầu HTTPS.
 4. Trong **Advanced → Container naming**, chọn **Consistent name (no rolling updates)**. Nếu phiên bản Coolify chỉ có **Custom Container Name**, đặt tên cố định và duy nhất, ví dụ `webnote-personal`. Chạy **một container** với vùng dữ liệu này. Khi cập nhật sẽ có vài giây gián đoạn. Hai tiến trình ghi chung danh sách JSON có thể làm mất thay đổi.
-5. Trong **Environment Variables**, thêm `SETUP_CODE` là một chuỗi ngẫu nhiên riêng, ví dụ mã dài 32 ký tự do trình quản lý mật khẩu tạo. Chỉ cho phép dùng khi chạy container (**Runtime**), tắt dùng khi dựng (**Build time**). Không ghi mã vào Git. Có thể thêm `MAX_FILE_MB` nếu cần điều chỉnh giới hạn của từng file, mặc định 100 MiB, tối thiểu 2.
+5. WebNote có thể khởi động với cấu hình mặc định. Nếu cần đổi giới hạn tải lên, đặt `MAX_FILE_MB` trong **Environment Variables → Runtime**. Mặc định là 100 MiB mỗi file, tối thiểu 2 MiB.
 6. **Trước lần Deploy đầu tiên**, vào **Persistent Storage → Add → Volume Mount**. Đặt tên volume là `webnote-data`, để trống **Source Path**, đặt **Destination Path** là `/data`. Lưu lại. Nếu dùng thư mục có sẵn trên máy chủ, tài khoản chạy container với UID 1000 phải có quyền đọc và ghi trong đó.
-7. Chọn **Deploy**. Khi ứng dụng chạy, mở tên miền qua HTTPS. Nhập tên đăng nhập, mật khẩu từ 8 đến 256 ký tự và mã đã đặt ở bước 5. Sau khi tạo tài khoản, những máy còn lại chỉ cần tên đăng nhập và mật khẩu.
-8. Lưu một ghi chú thử trên máy A. Từ máy B, đăng nhập rồi mở ghi chú và tải thử một file. Khi đã xác nhận tài khoản được tạo, có thể xóa biến `SETUP_CODE` và **Redeploy** với volume cũ. Đăng nhập lại và kiểm tra ghi chú. Nếu ứng dụng yêu cầu tạo tài khoản lại, hãy kiểm tra volume cũ trước khi nhập bất kỳ dữ liệu nào.
+7. **Giới hạn quyền truy cập trang cho riêng bạn trong lần triển khai đầu tiên.** Người đầu tiên tạo tài khoản sẽ sở hữu kho. Chọn **Deploy**, mở tên miền qua HTTPS rồi nhập tên đăng nhập và mật khẩu từ 8 đến 256 ký tự. Sau khi tạo tài khoản, WebNote đóng đăng ký và chỉ cho đăng nhập.
+8. Lưu một ghi chú thử trên máy A. Từ máy B, đăng nhập rồi mở ghi chú và tải thử một file. Sau khi **Redeploy** với cùng volume, đăng nhập lại và kiểm tra ghi chú. Nếu trang hiện **Tạo tài khoản** dù đã có tài khoản, hãy kiểm tra volume cũ trước khi nhập dữ liệu.
 
 ### Vận hành
 
 - **Dữ liệu** nằm trong `/data`. File `account.json` chứa tên đăng nhập, salt và giá trị băm scrypt của mật khẩu. File `index.json` lưu tên và phiên bản hiện tại, còn `files/` chứa nội dung gốc theo mã phiên bản. Nội dung file không được mã hóa trên ổ đĩa.
 - **Sao lưu** cả volume khi ngừng ghi, giữ bản sao ngoài máy chủ. Muốn khôi phục, dừng ứng dụng, phục hồi toàn bộ volume vào cùng đường dẫn rồi chạy lại. Volume giữ dữ liệu qua các lần thay container nhưng không cứu được file đã xóa.
 - **Đăng nhập** hết hạn sau 7 ngày hoặc khi tiến trình khởi động lại. Tài khoản và file vẫn còn trên volume. Đăng xuất khi dùng máy chung.
-- **Kiểm tra tình trạng** bằng đường dẫn `/health` trên tên miền. Khi ứng dụng truy cập được vùng lưu trữ, kết quả là `{"ready":true}`. Dockerfile đã khai báo kiểm tra này. Nếu container dừng lúc khởi động, kiểm tra log, biến thiết lập lần đầu và quyền ghi vào volume.
+- **Kiểm tra tình trạng** bằng đường dẫn `/health` trên tên miền. Khi ứng dụng truy cập được vùng lưu trữ, kết quả là `{"ready":true}`. Dockerfile đã khai báo kiểm tra này. Nếu container dừng lúc khởi động, kiểm tra log và quyền ghi vào volume.
 - **Lỗi tải lên 413** có thể đến từ giới hạn mỗi file của WebNote hoặc giới hạn dung lượng của proxy phía trước. Kiểm tra cả hai nếu cần chuyển file lớn.
 
 Tài liệu Coolify về [dựng từ Git bằng Dockerfile](https://coolify.io/docs/applications/builds/dockerfile), [biến môi trường](https://coolify.io/docs/applications/configuration/environment-variables), [gắn volume](https://coolify.io/docs/applications/configuration/persistent-storage) và [cập nhật lần lượt từng container](https://coolify.io/docs/applications/deployments/rolling-updates).
@@ -32,14 +32,12 @@ Tài liệu Coolify về [dựng từ Git bằng Dockerfile](https://coolify.io/
 
 ## Chạy thử trên máy cá nhân
 
-Dùng PowerShell từ thư mục dự án với Node.js 22 trở lên. Lệnh dưới tạo một mã ngẫu nhiên cho lần đầu và in mã trong cửa sổ hiện tại. Giữ riêng mã này.
+Dùng PowerShell từ thư mục dự án với Node.js 22 trở lên.
 
 ````powershell
-$env:SETUP_CODE = [guid]::NewGuid().ToString('N')
-Write-Output $env:SETUP_CODE
 npm start
 ````
 
-Mở [WebNote trên máy này](http://127.0.0.1:3000). Bản chạy trực tiếp chỉ lắng nghe trên máy hiện tại, lưu dữ liệu trong thư mục `data/` và không cần mã thiết lập sau khi đã có tài khoản. Nhấn `Ctrl+C` để dừng. Chạy `npm test` để kiểm tra luồng đăng nhập, ghi đồng thời và chuyển file với dữ liệu tạm.
+Mở [WebNote trên máy này](http://127.0.0.1:3000) để tạo tài khoản hoặc đăng nhập. Bản chạy trực tiếp chỉ lắng nghe trên máy hiện tại và lưu dữ liệu trong thư mục `data/`. Nhấn `Ctrl+C` để dừng. Chạy `npm test` để kiểm tra luồng đăng nhập, ghi đồng thời và chuyển file với dữ liệu tạm.
 
 [Xem tài liệu dự án](docs/index.md) để tra cứu cách lưu dữ liệu và cấu trúc giao diện.

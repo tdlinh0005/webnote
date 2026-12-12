@@ -26,7 +26,6 @@
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12q2 0 2 2v6q0 2-2 2H6q-2 0-2-2v-6q0-2 2-2Zm6 4v2"/></symbol>
       <symbol id="i-user" viewBox="0 0 24 24"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2q0-6 8-6t8 6v2"/></symbol>
-      <symbol id="i-key" viewBox="0 0 24 24"><path d="M13 11a5.5 5.5 0 1 1 3 3l-7 7H3v-5l7-7"/></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
       <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -38,7 +37,7 @@
     <div class="welcome">
       <div class="brand"><img src="/mark.svg" alt="">WebNote</div>
       <div class="intro">
-        <h1>Gửi từ máy này.<br><span>Mở trên máy khác.</span></h1>
+        <h1>Dễ dàng <span>đồng bộ</span></h1>
         <p>Dán ghi chú hoặc thả file vào WebNote để dùng trên các thiết bị của bạn.</p>
       </div>
       <svg class="art" viewBox="0 0 440 240" fill="none" aria-hidden="true">
@@ -75,18 +74,13 @@
         <path d="M70 15q0 17 16 17-16 0-16 17 0-17-16-17 16 0 16-17M400 75q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12" fill="#796ded"/>
       </svg>
     </div>
-    <form id="access">
+    <form id="access" method="post">
       <h2 id="accessTitle"></h2>
       <p id="accessHint"></p>
       <label for="username">Tên đăng nhập</label>
       <div class="field"><svg aria-hidden="true"><use href="#i-user"/></svg><input id="username" name="username" required maxlength="80" autocomplete="username" placeholder="Tên đăng nhập của bạn"></div>
       <label for="password">Mật khẩu</label>
       <div class="field"><svg aria-hidden="true"><use href="#i-lock"/></svg><input id="password" type="password" name="password" minlength="8" maxlength="256" required placeholder="Tối thiểu 8 ký tự"><button id="reveal" type="button" aria-label="Hiện mật khẩu"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div>
-      <div id="setup">
-        <label for="code">Mã thiết lập</label>
-        <div class="field"><svg aria-hidden="true"><use href="#i-key"/></svg><input id="code" type="password" name="code" autocomplete="off" placeholder="Mã do bạn đặt trên máy chủ"></div>
-        <small>Dùng giá trị SETUP_CODE khi triển khai. Chỉ cần nhập lần đầu.</small>
-      </div>
       <p id="authError" role="alert"></p>
       <button type="submit" class="primary"><span id="accessAction"></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </form>
