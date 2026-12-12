@@ -6,12 +6,13 @@ import { authentication } from './lib/auth.js'
 import { storage, textLimit } from './lib/files.js'
 import { credentials, json, problem } from './lib/http.js'
 
+const defaultMaxMiB = 200
 const assets = new Map([
   ['/', 'text/html'], ['/style.css', 'text/css'], ['/app.js', 'text/javascript'],
   ['/mark.svg', 'image/svg+xml']
 ].map(([path, mime]) => [path, { mime, body: readFileSync(new URL('public' + (path === '/' ? '/index.html' : path), import.meta.url)) }]))
 
-export function createApp({ directory, secure = false, maxMiB = 100 }) {
+export function createApp({ directory, secure = false, maxMiB = defaultMaxMiB }) {
   if (!Number.isSafeInteger(maxMiB) || maxMiB < 2) throw Error('MAX_FILE_MB must be an integer >= 2.')
   mkdirSync(directory, { recursive: true, mode: 0o700 })
   const auth = authentication(directory, secure)
@@ -89,7 +90,7 @@ if (resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const app = createApp({
     directory: resolve(process.env.DATA_DIR || 'data'),
     secure: process.env.NODE_ENV === 'production',
-    maxMiB: Number(process.env.MAX_FILE_MB || 100)
+    maxMiB: Number(process.env.MAX_FILE_MB || defaultMaxMiB)
   })
   app.listen(Number(process.env.PORT ?? 3000), host, () => console.log('WebNote listening on ' + host + ':' + app.address().port))
 }
